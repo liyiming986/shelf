@@ -9,9 +9,9 @@ classification system on top of the library, without touching collections:
   different dimensions, all at once.
 - **Category trees** inside each dimension, with counts, subtree rollups and
   an "Unclassified" bucket per dimension.
-- **Two views**: a shelf tree page （多维分类） and a map view （分类导图） that
-  expands rightwards column by column with an in-place editing panel for the
-  selected category.
+- **Tree page** （多维分类）: dimensions switch at the top, the category tree
+  expands in place, and each category page shows its subcategories and direct
+  books with add/rename/move/delete actions.
 - **Tag projection** — every assignment is mirrored onto the book as one
   managed tag, `分类·{dimension}/{category path}` (e.g.
   `分类·主题/历史/网络/渤海小吏`). Renames, moves and deletes re-sync the
@@ -63,6 +63,10 @@ with a `registry.json` entry; build the submitted `main.js` with that repo's
 
 ## Version history
 
+- **0.1.5** — Removed the map view (the 0.1.3–0.1.4 experiment is withdrawn);
+  the tree page is the only full-page view again. Everything from 0.1.2
+  (subsectioned category pages, release-on-delete, move-category, tag sync)
+  is unchanged.
 - **0.1.4** — Fixed the map view being rejected by host validation
   (columns must number 2–4); map entry consolidated into the 多维分类 page.
 - **0.1.3** — Added the 分类导图 map view (column-wise expansion with an

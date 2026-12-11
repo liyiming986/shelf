@@ -450,39 +450,6 @@ check(
   rebuiltJson.slice(0, 400),
 );
 
-// --- taxonomy map view: columns expand rightwards, panel edits in place ---
-type MapListBlock = { title?: string; items: Array<{ id: string; title: string; onSelect?: () => Promise<{ view: unknown }> }> };
-function mapCells(view: unknown): Array<{ blocks: MapListBlock[] }> {
-  const blocks = (view as { blocks: Array<Record<string, unknown>> }).blocks;
-  const columns = blocks.find((b) => b.kind === "columns") as { cells: Array<{ blocks: MapListBlock[] }> };
-  return columns.cells;
-}
-const rootForMap = await openRootView();
-const openMapAction = actionIn(rootForMap, "open-map") as AnyAction;
-const mv0 = ((await openMapAction.run()) as { view: unknown }).view;
-const cells0 = mapCells(mv0);
-check("map starts with depth column + hint cell (host needs 2-4 cells)", cells0.length === 2, String(cells0.length));
-const histMapItem = cells0[0]!.blocks[0]!.items.find((i) => i.title === "历史") as { onSelect: () => Promise<{ view: unknown }> };
-const mv1 = await histMapItem.onSelect();
-const cells1 = mapCells(mv1.view);
-check("selecting 历史 expands child column + panel", cells1.length === 3, String(cells1.length));
-check(
-  "map panel offers direct edit actions",
-  Boolean(actionIn(mv1.view, "move")) && Boolean(actionIn(mv1.view, "rename")) && Boolean(actionIn(mv1.view, "delete")),
-);
-const bohaiMapItem = cells1[1]!.blocks[0]!.items.find((i) => i.title === "渤海小吏") as { onSelect: () => Promise<{ view: unknown }> };
-const mv2 = await bohaiMapItem.onSelect();
-const cells2 = mapCells(mv2.view);
-check(
-  "selecting 渤海小吏 expands third column with its book in the panel",
-  cells2.length === 4 && JSON.stringify(cells2[3]).includes("大唐气象"),
-  String(cells2.length),
-);
-const mapMove = actionIn(mv2.view, "move") as AnyAction;
-const mapMoveForm = ((await mapMove.run()) as { view: { onSubmit: (v: Record<string, unknown>) => Promise<unknown> } }).view;
-await mapMoveForm.onSubmit({ parent: "" });
-check("edit via map panel rewrites projected tag", b1.tags.includes("分类·主题/渤海小吏"), b1.tags.join(","));
-
 // Release semantics: deleting a leaf category unclassifies its books
 // (tag removed) but the books themselves stay in the library.
 await submitCategory("临时释放", "");
